@@ -611,36 +611,6 @@ function introUpdate(now) {
 
 // ---------------------------------------------------------------- loop
 const lerp = (a, b, k) => a + (b - a) * k;
-
-// ---------------------------------------------------------------- declutter: le etichette non si sovrappongono
-const _dc = () => {
-  const all = [];
-  const add = (el, pr) => { if (!el.classList.contains('on')) { el.style.marginTop = '0px'; el.style.visibility = ''; return; }
-    const o = el.style.opacity; if (o !== '' && parseFloat(o) < 0.05) return; all.push({ el, pr }); };
-  ticks.forEach(t => add(t.el, 0));
-  nodes.forEach(n => { if (n.key) add(n.el, 1); });
-  layers.forEach(l => add(l.el, 2));
-  cityLabs.forEach(c => add(c.el, 3));
-  nodes.forEach(n => { if (!n.key) add(n.el, 4); });
-  all.forEach(a => { a.el.style.marginTop = '0px'; a.el.style.visibility = ''; });
-  all.forEach(a => { a.r = a.el.getBoundingClientRect(); });
-  all.sort((a, b) => a.pr - b.pr);
-  const placed = [];
-  const hit = (x0, y0, x1, y1) => placed.some(q => x0 < q[2] && x1 > q[0] && y0 < q[3] && y1 > q[1]);
-  for (const a of all) {
-    const r = a.r; if (!r.width) continue;
-    const h = r.height + 3, offs = a.pr === 0 ? [0] : [0, h, -h, 2 * h, -2 * h, 3 * h, -3 * h, 4 * h, -4 * h];
-    let ok = false;
-    for (const dy of offs) {
-      if (!hit(r.left - 2, r.top + dy, r.right + 2, r.bottom + dy)) {
-        placed.push([r.left - 2, r.top + dy, r.right + 2, r.bottom + dy]);
-        a.el.style.marginTop = dy + 'px'; ok = true; break;
-      }
-    }
-    if (!ok) a.el.style.visibility = 'hidden';
-  }
-};
-
 function tick(now) {
   requestAnimationFrame(tick);
   if (pending > 0) return;
@@ -685,7 +655,7 @@ function tick(now) {
   controls.target.z = Math.max(-DEP / 2 - LIM, Math.min(DEP / 2 + LIM, controls.target.z));
   controls.target.y = Math.max(-200, Math.min(2200, controls.target.y));
   controls.update();
-  renderer.render(scene, camera); labelR.render(scene, camera); _dc();
+  renderer.render(scene, camera); labelR.render(scene, camera);
 }
 requestAnimationFrame(tick);
 </script>
